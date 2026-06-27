@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { UserController } from './user.controller';
@@ -11,6 +11,9 @@ import RedisService from '../../common/service/redis.service.js';
 import { RedisModule } from '../../common/redis/redis.module.js';
 import TokenService from '../../common/service/token.service.js';
 import { JwtService } from '@nestjs/jwt';
+import { S3Service } from '../../common/service/s3.service.js';
+import { ResendOtp } from '../../common/utils/email/otp.resend.js';
+// import { authentication } from '../../common/middleware/authentication.middleware.js';
 
 @Module({
   imports: [UserModel, RedisModule],
@@ -21,7 +24,14 @@ import { JwtService } from '@nestjs/jwt';
     RedisService,
     TokenService,
     JwtService,
+    S3Service,
+    ResendOtp,
   ],
   exports: [],
 })
 export class userModule {}
+//  implements NestModule {
+//   configure(consumer: MiddlewareConsumer) {
+//     consumer.apply(authentication).forRoutes('users/signUp');
+//   }
+// }

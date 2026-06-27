@@ -34,6 +34,8 @@ export class User {
   })
   password: string;
 
+  @Prop()
+  changeCredential: Date;
   // @Prop({
   //   type: String,
   //   required: true,
@@ -45,6 +47,12 @@ export class User {
     type: Number,
   })
   age: number;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  confirmed: boolean;
 
   @Prop({
     type: String,

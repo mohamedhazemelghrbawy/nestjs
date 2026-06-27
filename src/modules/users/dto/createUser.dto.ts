@@ -15,6 +15,7 @@ import {
   registerDecorator,
   ValidateIf,
   IsOptional,
+  MinLength,
 } from 'class-validator';
 @ValidatorConstraint({ name: 'matchKey', async: false })
 export class matchKey implements ValidatorConstraintInterface {
@@ -80,6 +81,46 @@ export class SignInDto {
   @IsNotEmpty()
   // @IsStrongPassword()
   password: string;
+}
+export class ConfirmEmailDto {
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @Length(6, 6)
+  otp: string;
+}
+
+export class ResendOtpDto {
+  @IsEmail()
+  email: string;
+}
+
+export class UpdatePasswordDto {
+  @IsString()
+  oldPassword: string;
+
+  @IsString()
+  @MinLength(8)
+  newPassword: string;
+}
+export class SendForgetOtpDto {
+  @IsEmail()
+  email: string;
+}
+export class ForgePasswordDto {
+  @IsEmail({}, { message: 'Invalid email format' })
+  email: string;
+
+  @IsString()
+  @Length(6, 6, { message: 'OTP must be exactly 6 digits' })
+  otp: string;
+
+  @IsString()
+  @MinLength(8, {
+    message: 'Password must be at least 8 characters',
+  })
+  newPassword: string;
 }
 
 // export const creatUserSchema = z
