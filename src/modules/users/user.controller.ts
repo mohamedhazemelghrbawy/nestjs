@@ -7,6 +7,7 @@ import {
   Req,
   SetMetadata,
   UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
   ValidationPipe,
@@ -46,10 +47,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post('signUp')
-  signUp(
-    @Body()
-    body: CreatUserDto,
-  ): any {
+  signUp(@Body() body: CreatUserDto) {
     return this.userService.signUp(body);
   }
 
@@ -105,6 +103,14 @@ export class UserController {
     return this.userService.forgetPassword(body);
   }
 
+  // @Post('logout')
+  // logout(
+  //   @Body()
+  //   body: any,
+  // ): any {
+  //   return this.userService.logout(body);
+  // }
+
   @Post('/upload')
   @UseInterceptors(
     FileInterceptor('attachment', multerCloud({ store_type: Store_enum.disk })),
@@ -143,7 +149,13 @@ export class UserController {
       multerCloud({ store_type: Store_enum.disk }),
     ),
   )
-  uploadFileField(@UploadedFile() files: Express.Multer.File) {
+  uploadFileField(
+    @UploadedFiles()
+    files: {
+      files: Express.Multer.File[];
+      file: Express.Multer.File;
+    },
+  ) {
     return files;
   }
 }

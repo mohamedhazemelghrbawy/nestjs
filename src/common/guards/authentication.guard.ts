@@ -19,7 +19,7 @@ export class AuthenticationGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const tokenType = this.reflector.getAll('tokentype', [
+    const tokenType = this.reflector.getAll('tokenType', [
       context.getHandler(),
       context.getClass(),
     ]);
@@ -53,6 +53,10 @@ export class AuthenticationGuard implements CanActivate {
     let secret =
       token == TokenEnum.access_token ? ACCESS_SECRET_KEY : REFRESH_SECRET_KEY;
 
+    console.log(secret);
+    console.log(token);
+    console.log(prefix);
+    console.log(tokenType);
     try {
       var { decoded, user } = await this.tokenService.decodeToken_and_fetchUser(
         token,

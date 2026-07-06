@@ -13,6 +13,7 @@ import TokenService from '../../common/service/token.service.js';
 import { JwtService } from '@nestjs/jwt';
 import { S3Service } from '../../common/service/s3.service.js';
 import { ResendOtp } from '../../common/utils/email/otp.resend.js';
+import { SendEmail } from '../../common/utils/email/send.email.js';
 // import { authentication } from '../../common/middleware/authentication.middleware.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { ResendOtp } from '../../common/utils/email/otp.resend.js';
     JwtService,
     S3Service,
     ResendOtp,
+    SendEmail,
   ],
   exports: [],
 })

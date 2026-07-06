@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import RedisService from '../../service/redis.service.js';
-import { generateOTP, sendEmail } from './send.email.js';
+// import { generateOTP, sendEmail } from './send.email.js';
 import { Hash } from '../security/hash.security.js';
 import { emailTemplate } from './email.template.js';
+import { SendEmail } from './send.email.js';
 
 @Injectable()
 export class ResendOtp {
-  constructor(private readonly redisService: RedisService) {}
+  constructor(
+    private readonly redisService: RedisService,
+    private readonly SendEmail: SendEmail,
+  ) {}
 
   async sendOtp({
     email,
@@ -58,10 +62,10 @@ export class ResendOtp {
       throw new Error('you have executed the maximum number of tries');
     }
 
-    const otp = await generateOTP();
+    const otp = await this.SendEmail.generateOTP();
 
     // eventEmitter.emit("confirmEmail", async () => {
-    await sendEmail({
+    await this.SendEmail.sendEmail({
       to: email,
       subject: 'Welcome to Sara7a App',
       html: emailTemplate(userName, otp, message),

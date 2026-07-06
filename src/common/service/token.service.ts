@@ -1,7 +1,7 @@
 import { JwtService, JwtSignOptions, JwtVerifyOptions } from '@nestjs/jwt';
 import { JwtPayload } from 'jsonwebtoken';
 import { UserService } from '../../modules/users/user.service.js';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import UserRepository from '../../DB/repository/user.repository.js';
 import { unknown } from 'zod';
 
@@ -11,6 +11,7 @@ type TDecoded = {
   iat: number;
 };
 
+@Injectable()
 class TokenService {
   constructor(
     private readonly jwtService: JwtService,

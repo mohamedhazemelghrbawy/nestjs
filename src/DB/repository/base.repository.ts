@@ -19,12 +19,16 @@ abstract class BaseRepository<TDocument> {
     filter,
     projection,
     options,
+    populate,
   }: {
     filter: QueryFilter<TDocument>;
     projection?: ProjectionType<TDocument>;
     options?: QueryFilter<TDocument>;
+    populate?: any;
   }): Promise<HydratedDocument<TDocument> | null> {
-    return this.model.findOne(filter, projection, options);
+    return this.model
+      .findOne(filter, projection, options)
+      .populate(options?.populate as any);
     // .skip(options?.skip!)
     // .limit(options?.limit!)
     // .select(options?.select!)
@@ -89,13 +93,13 @@ abstract class BaseRepository<TDocument> {
     populate,
     search,
   }: {
-    page: number;
-    limit: number;
+    page?: number;
+    limit?: number;
     sort?: any;
     populate?: any;
-    search?: QueryFilter<T>;
+    search?: any;
   }) {
-    ((page = +page || 1), (limit = +limit || 1));
+    ((page = +page! || 1), (limit = +limit! || 2));
 
     if (page < 1) {
       page = 1;

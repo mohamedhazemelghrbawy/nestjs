@@ -24,6 +24,6 @@ export function Auth({
   return applyDecorators(
     TokenType(token_type),
     Roles(access_roles),
-    UseGuards(AuthenticationGuard, AuthorizationGuard),
+    UseGuards(AuthenticationGuard),
   );
 }

@@ -17,7 +17,7 @@ import {
 } from './dto/createUser.dto.js';
 import { Compare, Hash } from '../../common/utils/security/hash.security.js';
 import { encrypt } from '../../common/utils/security/encrypt.security.js';
-import { generateOTP, sendEmail } from '../../common/utils/email/send.email.js';
+// import { generateOTP, sendEmail } from '../../common/utils/email/send.email.js';
 import { emailTemplate } from '../../common/utils/email/email.template.js';
 import { eventEmitter } from '../../common/utils/email/email.event.js';
 import { emailEnum, ProviderEnum } from '../../common/enum/user.enum.js';
@@ -29,6 +29,8 @@ import { ResendOtp } from '../../common/utils/email/otp.resend.js';
 import { NextFunction } from 'express';
 import { Request, Response } from 'express';
 import { HUserDocument } from '../../DB/models/user.model.js';
+import { compareSync } from 'bcrypt';
+import { SendEmail } from '../../common/utils/email/send.email.js';
 
 @Injectable()
 export class UserService {
@@ -38,6 +40,7 @@ export class UserService {
     private readonly tokenService: TokenService,
     private readonly s3Service: S3Service,
     private readonly resendOtp: ResendOtp,
+    private readonly sendEmail: SendEmail,
   ) {}
 
   async getUsers() {
@@ -60,28 +63,34 @@ export class UserService {
       throw new ConflictException('email already exist');
     }
 
-    const otp = await generateOTP();
+    const otp = await this.sendEmail.generateOTP();
     eventEmitter.emit(emailEnum.confirmEmail, async () => {
-      await sendEmail({
+      await this.sendEmail.sendEmail({
         to: email,
         subject: 'email confirmation',
-        html: emailTemplate(userName, otp, 'Welcome to social media app'),
+        html: emailTemplate(userName, otp, 'Welcome to E_Commerce app'),
       });
       await this.redisService.setValue({
         key: this.redisService.otp_key({ email, type }),
-        value: otp,
+        value: Hash({ plainText: `${otp}` }),
         ttl: 60 * 10,
       });
       // await this._redisService.setValue({ key: this._redisService.otp_key({ email, subject: EmailEnum.confir
       // await this._redisService.setValue({ key: this._redisService.max_otp_key(email), value: "1", ttl: 60 *
     });
+    let hash = Hash({ plainText: password });
     const user = await this.userRepository.create({
       age,
       email,
       userName,
-      password: Hash({ plainText: password }),
+      password: hash,
       phone: encrypt(phone),
     });
+    // const hash = Hash({ plainText: password });
+
+    console.log(password);
+    console.log(hash);
+    console.log(compareSync(password, hash));
     return user;
   }
 
@@ -95,6 +104,8 @@ export class UserService {
     }
     console.log(password);
     console.log(user.password);
+    console.log(Hash({ plainText: '123456' }));
+    console.log(compareSync('123456', user.password));
 
     const blockedTime = await this.redisService.ttlTimer(
       this.redisService.block_password_key({ email }),
@@ -107,7 +118,7 @@ export class UserService {
     console.log(isMatch);
     if (!isMatch) {
       if (blockedTime > 0) {
-        throw new Error(
+        throw new BadRequestException(
           `you have executed the maximum number of tries , please try again after ${blockedTime} seconds`,
         );
       }
@@ -125,7 +136,9 @@ export class UserService {
           ttl: 60 * 5,
         });
 
-        throw new Error('you have executed the maximum number of tries');
+        throw new BadRequestException(
+          'you have executed the maximum number of tries',
+        );
       }
 
       await this.redisService.setValue({
@@ -174,7 +187,7 @@ export class UserService {
     const otpExist = await this.redisService.get(
       this.redisService.otp_key({
         email,
-        type: 'confirmedEmail',
+        type: 'signupOtp',
       }),
     );
 
@@ -193,7 +206,8 @@ export class UserService {
     if (user.confirmed) {
       throw new BadRequestException('Account already confirmed');
     }
-
+    console.log(typeof otp, otp);
+    console.log(typeof otpExist, otpExist);
     const isMatch = await Compare({
       plainText: otp,
       cipherText: otpExist,
@@ -350,38 +364,39 @@ export class UserService {
     };
   }
 
-  logout = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { flag } = req.query;
+  // async logout(query: any, user: HUserDocument, decoded) {
+  //   try {
+  //     const { flag } = query;
 
-      if (flag === 'all') {
-        (req as any).user.changeCredential = new Date();
-        await (req as any).user.save();
+  //     if (flag === 'all') {
+  //       user.changeCredential = new Date();
+  //       await user.save();
 
-        const pattern = `revoked::${(req as any).user._id}::*`;
-        const userKeys = await this.redisService.keys(pattern);
+  //       const pattern = `revoked::${user._id}::*`;
+  //       const userKeys = await this.redisService.keys(pattern);
 
-        if (userKeys.length) {
-          await this.userRepository.deleteMany(userKeys);
-        }
-      } else {
-        const ttl = (req as any).decoded.exp - Math.floor(Date.now() / 1000);
-        if (ttl <= 0) {
-          return next(new Error('Token already expired'));
-        }
+  //       if (userKeys.length) {
+  //         await this.userRepository.deleteMany(userKeys);
+  //       }
+  //     } else {
+  //       const ttl = decoded.exp - Math.floor(Date.now() / 1000);
+  //       if (ttl <= 0) {
+  //         // return next(new Error(''));
+  //         throw new BadRequestException('Token already expired');
+  //       }
 
-        await this.redisService.setValue({
-          key: this.redisService.revoked_key({
-            userId: (req as any).user._id,
-            jti: (req as any).decoded.jti,
-          }),
-          value: (req as any).decoded.jti,
-          ttl,
-        });
-      }
-      return { res, message: 'Logged out successfully' };
-    } catch (error) {
-      throw new BadRequestException(`Error in logout ${error}`);
-    }
-  };
+  //       await this.redisService.setValue({
+  //         key: this.redisService.revoked_key({
+  //           userId: user._id,
+  //           jti: decoded.jti,
+  //         }),
+  //         value: decoded.jti,
+  //         ttl,
+  //       });
+  //     }
+  //     return { message: 'Logged out successfully' };
+  //   } catch (error) {
+  //     throw new BadRequestException(`Error in logout ${error}`);
+  //   }
+  // }
 }

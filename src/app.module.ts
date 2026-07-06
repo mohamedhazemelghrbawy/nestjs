@@ -3,6 +3,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { userModule } from './modules/users/user.module.js';
 import { RedisModule } from './common/redis/redis.module.js';
+import TokenService from './common/service/token.service.js';
+import { BrandModule } from './modules/brand/brand.module.js';
+import { CategoryModule } from './modules/category/category.module.js';
+import { ProductModel } from './DB/models/product.model.js';
+import { ProductModule } from './modules/product/product.module.js';
 
 @Module({
   imports: [
@@ -21,6 +26,9 @@ import { RedisModule } from './common/redis/redis.module.js';
     }),
     userModule,
     RedisModule,
+    BrandModule,
+    CategoryModule,
+    ProductModule,
   ],
 })
 export class AppModule {}

@@ -1,14 +1,14 @@
 export const emailTemplate = (
   userName: string,
   otp: number,
-  message = "on Saraha App",
+  message = 'on Saraha App',
 ) => {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saraha Message</title>
+  <title>E-Commerce Message</title>
   <style>
     body {
       margin: 0;
@@ -78,7 +78,7 @@ export const emailTemplate = (
           <tr>
             <td class="content">
               
-              <h3>Hello {${userName}} , Welcome to social media app</h3>
+              <h3>Hello {${userName}} , Welcome to E-commerce app</h3>
 
               <p>You have received a new  otp  <strong>${message}</strong> 👀</p>
 

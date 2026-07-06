@@ -82,12 +82,12 @@ export class User {
   //   profilePic?: string;
 }
 export const UserSchema = SchemaFactory.createForClass(User);
-UserSchema.pre('save', function () {
-  console.log(this);
-  if (this.isModified('password')) {
-    this.password = Hash({ plainText: this.password });
-  }
-});
+// UserSchema.pre('save', function () {
+//   console.log(this);
+//   if (this.isModified('password')) {
+//     this.password = Hash({ plainText: this.password });
+//   }
+// });
 export type HUserDocument = HydratedDocument<User>;
 export const UserModel = MongooseModule.forFeature([
   { name: User.name, schema: UserSchema },
