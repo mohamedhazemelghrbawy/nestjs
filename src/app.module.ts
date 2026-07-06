@@ -8,6 +8,8 @@ import { BrandModule } from './modules/brand/brand.module.js';
 import { CategoryModule } from './modules/category/category.module.js';
 import { ProductModel } from './DB/models/product.model.js';
 import { ProductModule } from './modules/product/product.module.js';
+import { SubCategoryModel } from './DB/models/subCategory.model.js';
+import { SubCategoryModule } from './modules/subCategory/subCategory.module.js';
 
 @Module({
   imports: [
@@ -29,6 +31,7 @@ import { ProductModule } from './modules/product/product.module.js';
     BrandModule,
     CategoryModule,
     ProductModule,
+    SubCategoryModule,
   ],
 })
 export class AppModule {}

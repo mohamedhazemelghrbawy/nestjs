@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -52,6 +53,18 @@ export class ProductService {
 
     if (!(await this.brandRepo.findOne({ filter: { _id: brandId } }))) {
       throw new NotFoundException('brand not exist');
+    }
+
+    const subCategory = await this.subCategoryRepo.findById(subCategoryId);
+
+    if (!subCategory) {
+      throw new NotFoundException('sub category not exist');
+    }
+
+    if (subCategory.categoryId.toString() !== categoryId.toString()) {
+      throw new BadRequestException(
+        'sub category does not belong to this category',
+      );
     }
 
     price = price - price * ((discount || 0) / 100);
