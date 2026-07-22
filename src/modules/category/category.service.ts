@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -9,10 +10,10 @@ import { CreateCategoryDto, QueryDto } from './category.dto.js';
 import { S3Service } from '../../common/service/s3.service.js';
 import { HUserDocument } from '../../DB/models/user.model.js';
 import slugify from 'slugify';
-import CategoryRepository from '../../DB/repository/category.repository.js';
+import CategoryRepository from '../../DB/models/repository/category.repository.js';
 import { Types } from 'mongoose';
-import BrandRepository from '../../DB/repository/brand.repository.js';
-import ProductRepository from '../../DB/repository/product.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
+import ProductRepository from '../../DB/models/repository/product.repository.js';
 
 @Injectable()
 export class CategoryService {
@@ -29,13 +30,20 @@ export class CategoryService {
     user: HUserDocument,
   ) {
     const { name, brands } = body;
-
+    console.log(brands);
+    console.log(typeof brands);
     if (await this.categoryRepo.findOne({ filter: { name } })) {
       throw new ConflictException('name already exist');
     }
-    const strictIds = ([...new Set(brands || [])] as any).map((id) =>
-      Types.ObjectId.createFromHexString(id),
-    );
+    const brandsArray = Array.isArray(brands) ? brands : [brands];
+
+    const strictIds = [...new Set(brandsArray)].map((id) => {
+      if (!Types.ObjectId.isValid(id)) {
+        throw new BadRequestException(`Invalid brand id: ${id}`);
+      }
+
+      return new Types.ObjectId(id);
+    });
 
     if (
       brands &&

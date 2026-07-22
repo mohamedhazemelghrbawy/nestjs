@@ -2,7 +2,7 @@ import { JwtService, JwtSignOptions, JwtVerifyOptions } from '@nestjs/jwt';
 import { JwtPayload } from 'jsonwebtoken';
 import { UserService } from '../../modules/users/user.service.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import UserRepository from '../../DB/repository/user.repository.js';
+import UserRepository from '../../DB/models/repository/user.repository.js';
 import { unknown } from 'zod';
 
 type TDecoded = {

@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { ProductService } from './product.service.js';
 import { Prop } from '@nestjs/mongoose';
-import BrandRepository from '../../DB/repository/brand.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import {
   FileFieldsInterceptor,
   FileInterceptor,
@@ -58,6 +58,9 @@ export class ProductController {
   ) {
     return this.productService.createProduct(body, files, user);
   }
+
+  //==============
+
   @Patch(':id')
   @UseInterceptors(
     FileFieldsInterceptor(
@@ -80,15 +83,27 @@ export class ProductController {
   ) {
     return this.productService.updateProduct(id, body, files, user);
   }
+
+  @Patch('whishList/:id')
+  addToWhishList(@Param('id') id: Types.ObjectId, @User() user: HUserDocument) {
+    return this.productService.addToWhishList(user, id);
+  }
+
+  //===============
+
   @Get()
   getAllProducts(@Query() query: QueryDto) {
     return this.productService.getAllProducts(query);
   }
 
+  //==============
+
   @Get(':id')
   getProduct(@Param('id') id: Types.ObjectId) {
     return this.productService.getProduct(id);
   }
+
+  //==============
 
   @Patch('/soft-delete/:id')
   @Auth({
@@ -101,6 +116,8 @@ export class ProductController {
   ) {
     return this.productService.softDeleteProduct(id, user);
   }
+
+  //==============
 
   @Delete(':id')
   @Auth({

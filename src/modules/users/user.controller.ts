@@ -61,7 +61,7 @@ export class UserController {
 
   // @SetMetadata('tokenType', TokenEnum.access_token)
   @Get()
-  @Auth({ token_type: TokenEnum.access_token, access_roles: [RoleEnum.user] })
+  // @Auth({ token_type: TokenEnum.access_token, access_roles: [RoleEnum.user] })
   // @TokenType()
   // @Roles([RoleEnum.user])
   // @UseGuards(AuthenticationGuard, AuthorizationGuard)

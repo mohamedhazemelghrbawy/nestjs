@@ -10,19 +10,21 @@ import {
 import { S3Service } from '../../common/service/s3.service.js';
 import { HUserDocument } from '../../DB/models/user.model.js';
 import slugify from 'slugify';
-import CategoryRepository from '../../DB/repository/category.repository.js';
+import CategoryRepository from '../../DB/models/repository/category.repository.js';
 import { Types } from 'mongoose';
-import ProductRepository from '../../DB/repository/product.repository.js';
+import ProductRepository from '../../DB/models/repository/product.repository.js';
 import { CreateProductDto } from './product.dto.js';
-import BrandRepository from '../../DB/repository/brand.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import { IdDto, QueryDto } from '../brand/brand.dto.js';
-import SubCategoryRepository from '../../DB/repository/subCategory.repository.js';
+import SubCategoryRepository from '../../DB/models/repository/subCategory.repository.js';
+import UserRepository from '../../DB/models/repository/user.repository.js';
 
 @Injectable()
 export class ProductService {
   constructor(
     private readonly productRepo: ProductRepository,
     private readonly categoryRepo: CategoryRepository,
+    private readonly userRepo: UserRepository,
     private readonly brandRepo: BrandRepository,
     private readonly s3Service: S3Service,
     private readonly subCategoryRepo: SubCategoryRepository,
@@ -161,6 +163,47 @@ export class ProductService {
       },
     });
     return updatedProduct;
+  }
+
+  async addToWhishList(user: HUserDocument, id: Types.ObjectId) {
+    const product = await this.productRepo.findOne({
+      filter: { _id: id },
+    });
+
+    if (!product) {
+      throw new NotFoundException('produt not found');
+    }
+
+    let isExist = false;
+    const productExist = await this.userRepo.findOneAndUpdate({
+      filter: {
+        _id: user._id,
+        whishList: { $in: [id] },
+      },
+      update: {
+        $pull: {
+          whishList: id,
+        },
+      },
+    });
+
+    if (!productExist) {
+      await this.userRepo.findOneAndUpdate({
+        filter: {
+          _id: user._id,
+        },
+        update: {
+          $addToSet: {
+            whishList: id,
+          },
+        },
+      });
+      isExist = true;
+    }
+
+    return isExist == true
+      ? { message: 'product added to whisList ' }
+      : { message: 'product removed from whisList ' };
   }
 
   async softDeleteProduct(id: Types.ObjectId, user: HUserDocument) {

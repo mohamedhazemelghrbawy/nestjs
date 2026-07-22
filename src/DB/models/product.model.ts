@@ -18,7 +18,7 @@ export class Product {
   @Prop({ type: String, required: true, min: 2, trim: true })
   name: string;
 
-  @Prop({ type: String, required: true, min: 2, trim: true })
+  @Prop({ type: String, min: 2, trim: true })
   description: string;
 
   @Prop({

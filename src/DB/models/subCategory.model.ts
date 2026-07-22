@@ -3,7 +3,7 @@ import { HydratedDocument, Types, UpdateQuery } from 'mongoose';
 import slugify from 'slugify';
 
 import { Category } from './category.model.js';
-import { User } from './user.model.js';
+import { User } from '../../common/decorators/user.decorator.js';
 
 @Schema({
   timestamps: true,
@@ -48,7 +48,6 @@ export class SubCategory {
 
   @Prop({
     type: String,
-    required: true,
     minlength: 2,
     trim: true,
   })
@@ -60,18 +59,13 @@ export class SubCategory {
   })
   isDeleted: boolean;
 
-  @Prop({
-    type: Types.ObjectId,
-    ref: User.name,
-    required: true,
-  })
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   createdBy: Types.ObjectId;
-
-  @Prop({
-    type: Types.ObjectId,
-    ref: User.name,
-  })
-  updatedBy: Types.ObjectId;
+  // @Prop({
+  //   type: Types.ObjectId,
+  //   ref: User.name,
+  // })
+  // updatedBy: Types.ObjectId;
 
   @Prop({
     type: Date,

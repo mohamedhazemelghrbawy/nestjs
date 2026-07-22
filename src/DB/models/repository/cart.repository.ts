@@ -1,15 +1,14 @@
 import { Model } from 'mongoose';
 import BaseRepository from './base.repository';
-
 import { InjectModel } from '@nestjs/mongoose';
-import { User } from '../models/user.model.js';
 import { Injectable } from '@nestjs/common';
+import { Cart } from '../cart.model.js';
 
 @Injectable()
-class UserRepository extends BaseRepository<User> {
-  constructor(@InjectModel(User.name) protected model: Model<User>) {
+class CartRepository extends BaseRepository<Cart> {
+  constructor(@InjectModel(Cart.name) protected model: Model<Cart>) {
     super(model);
   }
 }
 
-export default UserRepository;
+export default CartRepository;

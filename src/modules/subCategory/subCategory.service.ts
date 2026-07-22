@@ -8,9 +8,9 @@ import { S3Service } from '../../common/service/s3.service.js';
 import { HUserDocument } from '../../DB/models/user.model.js';
 import { Types } from 'mongoose';
 
-import CategoryRepository from '../../DB/repository/category.repository.js';
-import ProductRepository from '../../DB/repository/product.repository.js';
-import SubCategoryRepository from '../../DB/repository/subCategory.repository.js';
+import CategoryRepository from '../../DB/models/repository/category.repository.js';
+import ProductRepository from '../../DB/models/repository/product.repository.js';
+import SubCategoryRepository from '../../DB/models/repository/subCategory.repository.js';
 import { CreateSubCategoryDto, QueryDto } from './subCategory.dto.js';
 
 @Injectable()

@@ -3,7 +3,7 @@ import {
   ConflictException,
   Injectable,
 } from '@nestjs/common';
-import BrandRepository from '../../DB/repository/brand.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import { CreatUserDto } from '../users/dto/createUser.dto.js';
 import {
   CreateBrandDto,

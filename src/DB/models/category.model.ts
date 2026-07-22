@@ -29,7 +29,7 @@ export class Category {
   @Prop({ type: String, required: true })
   image: string;
 
-  @Prop({ type: String, required: true, min: 2, trim: true })
+  @Prop({ type: String, min: 2, trim: true })
   slogan: string;
 
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })

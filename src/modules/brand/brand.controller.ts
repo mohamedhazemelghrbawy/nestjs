@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { BrandService } from './brand.service.js';
 import { Prop } from '@nestjs/mongoose';
-import BrandRepository from '../../DB/repository/brand.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerCloud } from '../../common/utils/multer.utils.js';
 import { Auth } from '../../common/decorators/auth.decorator.js';

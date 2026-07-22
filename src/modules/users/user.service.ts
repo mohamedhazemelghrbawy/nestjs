@@ -5,7 +5,7 @@ import {
   Next,
 } from '@nestjs/common';
 
-import UserRepository from '../../DB/repository/user.repository';
+import UserRepository from '../../DB/models/repository/user.repository';
 import {
   ConfirmEmailDto,
   CreatUserDto,
@@ -102,10 +102,6 @@ export class UserService {
     if (!user) {
       throw new BadRequestException('Email is not exist');
     }
-    console.log(password);
-    console.log(user.password);
-    console.log(Hash({ plainText: '123456' }));
-    console.log(compareSync('123456', user.password));
 
     const blockedTime = await this.redisService.ttlTimer(
       this.redisService.block_password_key({ email }),

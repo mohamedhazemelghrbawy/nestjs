@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { CartController } from './cart.controller';
+
+import RedisService from '../../common/service/redis.service.js';
+import TokenService from '../../common/service/token.service.js';
+import { JwtService } from '@nestjs/jwt';
+import { S3Service } from '../../common/service/s3.service.js';
+import { UserModel } from '../../DB/models/user.model.js';
+import UserRepository from '../../DB/models/repository/user.repository.js';
+import { CartModel } from '../../DB/models/cart.model.js';
+import { BrandModel } from '../../DB/models/brand.model.js';
+import CartRepository from '../../DB/models/repository/cart.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
+import { CartService } from './cart.service.js';
+
+@Module({
+  imports: [UserModel, CartModel, BrandModel],
+  controllers: [CartController],
+  providers: [
+    CartService,
+    RedisService,
+    TokenService,
+    JwtService,
+    UserRepository,
+    CartRepository,
+    BrandRepository,
+  ],
+})
+export class CartModule {}

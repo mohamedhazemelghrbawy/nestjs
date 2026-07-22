@@ -2,7 +2,7 @@ import { Model } from 'mongoose';
 import BaseRepository from './base.repository';
 import { InjectModel } from '@nestjs/mongoose';
 import { Injectable } from '@nestjs/common';
-import { SubCategory } from '../models/subCategory.model.js';
+import { SubCategory } from '../subCategory.model.js';
 // import { subCategory } from '../models/subcategory.model.js';
 
 @Injectable()

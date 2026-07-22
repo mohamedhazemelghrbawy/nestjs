@@ -10,6 +10,8 @@ import { ProductModel } from './DB/models/product.model.js';
 import { ProductModule } from './modules/product/product.module.js';
 import { SubCategoryModel } from './DB/models/subCategory.model.js';
 import { SubCategoryModule } from './modules/subCategory/subCategory.module.js';
+import { CouponModule } from './modules/coupon/coupon.module.js';
+import { OrderModule } from './modules/order/order.module.js';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { SubCategoryModule } from './modules/subCategory/subCategory.module.js';
     CategoryModule,
     ProductModule,
     SubCategoryModule,
+    CouponModule,
+    OrderModule,
   ],
 })
 export class AppModule {}

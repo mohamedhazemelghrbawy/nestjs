@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { CategoryService } from './category.service.js';
 import { Prop } from '@nestjs/mongoose';
-import BrandRepository from '../../DB/repository/brand.repository.js';
+import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerCloud } from '../../common/utils/multer.utils.js';
 import { Auth } from '../../common/decorators/auth.decorator.js';
@@ -24,7 +24,7 @@ import { User } from '../../common/decorators/user.decorator.js';
 import { CreateCategoryDto, QueryDto } from './category.dto.js';
 import { Types } from 'mongoose';
 
-@Controller('brand')
+@Controller('category')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 

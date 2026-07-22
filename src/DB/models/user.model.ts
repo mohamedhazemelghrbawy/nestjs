@@ -1,7 +1,8 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { GenderEnum, RoleEnum } from '../../common/enum/user.enum.js';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { Hash } from '../../common/utils/security/hash.security.js';
+import { Product } from './product.model.js';
 
 @Schema({
   timestamps: true,
@@ -58,6 +59,12 @@ export class User {
     type: String,
   })
   phone?: string;
+
+  @Prop({
+    type: Types.ObjectId,
+    ref: Product.name,
+  })
+  whishList: Types.ObjectId[];
 
   // @Prop({
   //   type: String,
