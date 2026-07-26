@@ -6,15 +6,15 @@ import {
 } from '@nestjs/common';
 import ProductRepository from '../../DB/models/repository/product.repository.js';
 import CouponRepository from '../../DB/models/repository/coupon.repository.js';
-import { CreateCartDto } from '../cart/cart.dto.js';
 import { type HUserDocument } from '../../DB/models/user.model.js';
 import OrderRepository from '../../DB/models/repository/order.repository.js';
 import { CreateOrderDto } from './order.dto.js';
 import CartRepository from '../../DB/models/repository/cart.repository.js';
 import { PaymentMethod, PaymentStatus } from '../../common/enum/order.enum.js';
-import { Cart } from '../../DB/models/cart.model.js';
 import { Types } from 'mongoose';
 import { StripeService } from '../../common/service/stripe.service.js';
+import { Cart } from '../../DB/models/cart.model.js';
+import { OrderSchema } from '../../DB/models/order.model.js';
 
 @Injectable()
 export class OrderService {
@@ -34,11 +34,16 @@ export class OrderService {
       coupon = await this.couponRepo.findOne({
         filter: {
           code: couponCode.toLowerCase(),
-          usedBy: user._id,
+          // usedBy: user._id,
         },
       });
-      if (coupon) {
+
+      console.log({ coupon });
+      if (!coupon) {
         throw new ConflictException('coupon not found or before used');
+      }
+      if (coupon.usedBy.includes(user._id)) {
+        throw new ConflictException('Coupon already used');
       }
     }
 
@@ -62,6 +67,7 @@ export class OrderService {
     }
 
     const order = await this.orderRepo.create({
+      createdBy: user._id,
       userId: user._id,
       phone,
       address,
@@ -70,6 +76,7 @@ export class OrderService {
         ? cart.subTotal - cart.subTotal * (coupon.amount / 100)
         : cart.subTotal,
       coupon: couponCode ? coupon._id : undefined,
+      paymentMethod,
       status:
         paymentMethod === PaymentMethod.CASH
           ? PaymentStatus.PAID
@@ -126,7 +133,7 @@ export class OrderService {
         populate: [
           {
             path: 'cart',
-            populat: [{ path: 'proucts.productId' }],
+            populate: [{ path: 'products.productId' }],
           },
         ],
       },
@@ -147,12 +154,61 @@ export class OrderService {
             product_data: {
               name: product.productId.name,
             },
-            unit_amount: product.price,
+            unit_amount: product.finalPrice,
           },
           quantity: product.quantity,
         };
       }),
     });
     return session;
+  }
+
+  async refundOrder(id: Types.ObjectId, user: HUserDocument) {
+    const order = await this.orderRepo.findOneAndUpdate({
+      filter: {
+        _id: id,
+        status: { $in: [PaymentStatus.PAID] },
+      },
+      update: {
+        status: PaymentStatus.REFUNDED,
+        orderChanges: {
+          refunAt: new Date(),
+        },
+      },
+    });
+
+    if (!order) {
+      throw new BadGatewayException('order not found');
+    }
+
+    await this.stripeService.createRefundPayment(order.paymentIntent);
+
+    return order;
+  }
+
+  async webhook(body: any) {
+    const orderId = body.data.object.metadata.orderId;
+
+    const paymentIntent = body.data.object.payment_intent;
+
+    console.log({
+      orderId,
+      paymentIntent,
+    });
+
+    const order = await this.orderRepo.findOneAndUpdate({
+      filter: {
+        _id: orderId,
+      },
+      update: {
+        status: PaymentStatus.PAID,
+        orderChanges: {
+          paidAt: new Date(),
+        },
+        paymentIntent,
+      },
+    });
+
+    return order;
   }
 }

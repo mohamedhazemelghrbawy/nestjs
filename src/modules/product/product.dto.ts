@@ -61,3 +61,10 @@ export class CreateProductDto {
   @Type(() => Number)
   stock: number;
 }
+export class UpdateProductDto extends CreateProductDto {}
+
+export class UpdateStockDto {
+  @IsNumber()
+  @Min(1)
+  quantity: number;
+}

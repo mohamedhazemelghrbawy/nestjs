@@ -25,7 +25,11 @@ import { TokenEnum } from '../../common/enum/token.enum.js';
 
 import type { HUserDocument } from '../../DB/models/user.model.js';
 import { User } from '../../common/decorators/user.decorator.js';
-import { CreateProductDto } from './product.dto.js';
+import {
+  CreateProductDto,
+  UpdateProductDto,
+  UpdateStockDto,
+} from './product.dto.js';
 import { Types } from 'mongoose';
 import { QueryDto } from '../brand/brand.dto.js';
 
@@ -62,6 +66,10 @@ export class ProductController {
   //==============
 
   @Patch(':id')
+  @Auth({
+    token_type: TokenEnum.access_token,
+    access_roles: [RoleEnum.user],
+  })
   @UseInterceptors(
     FileFieldsInterceptor(
       [
@@ -73,18 +81,41 @@ export class ProductController {
   )
   updateProduct(
     @Param('id') id: Types.ObjectId,
-    @Body() body: CreateProductDto,
+    @Body() body: UpdateProductDto,
+
     @UploadedFiles()
     files: {
       mainImage: Express.Multer.File[];
       subImages: Express.Multer.File[];
     },
+
     @User() user: HUserDocument,
   ) {
     return this.productService.updateProduct(id, body, files, user);
   }
 
+  //======================
+
+  @Patch(':id/stock')
+  @Auth({
+    token_type: TokenEnum.access_token,
+    access_roles: [RoleEnum.user],
+  })
+  addStock(
+    @Param('id') id: Types.ObjectId,
+    @Body() body: UpdateStockDto,
+    @User() user: HUserDocument,
+  ) {
+    return this.productService.addStock(id, body, user);
+  }
+
+  //========================
+
   @Patch('whishList/:id')
+  @Auth({
+    token_type: TokenEnum.access_token,
+    access_roles: [RoleEnum.user],
+  })
   addToWhishList(@Param('id') id: Types.ObjectId, @User() user: HUserDocument) {
     return this.productService.addToWhishList(user, id);
   }
@@ -105,6 +136,43 @@ export class ProductController {
 
   //==============
 
+  @Get(':id/related')
+  getRelatedProduct(@Param('id') id: Types.ObjectId, @Query() query: QueryDto) {
+    return this.productService.getRelatedProducts(id, query);
+  }
+
+  //==============
+
+  @Get('/brand/:brandId')
+  getProductsByBrand(
+    @Param('brandId') brandId: Types.ObjectId,
+    @Query() query: QueryDto,
+  ) {
+    return this.productService.getProductsByBrand(brandId, query);
+  }
+
+  //==============
+
+  @Get('/category/:categoryId')
+  getProductsByCategory(
+    @Param('categoryId') categoryId: Types.ObjectId,
+    @Query() query: QueryDto,
+  ) {
+    return this.productService.getProductsByCategory(categoryId, query);
+  }
+
+  //==============
+
+  @Get('/subcategory/:subCategoryId')
+  getProductsBySubCategory(
+    @Param('subCategoryId') subCategoryId: Types.ObjectId,
+    @Query() query: QueryDto,
+  ) {
+    return this.productService.getProductsBySubCategory(subCategoryId, query);
+  }
+
+  //==============
+
   @Patch('/soft-delete/:id')
   @Auth({
     token_type: TokenEnum.access_token,
@@ -118,6 +186,17 @@ export class ProductController {
   }
 
   //==============
+
+  @Patch(':id/toggle-status')
+  @Auth({
+    token_type: TokenEnum.access_token,
+    access_roles: [RoleEnum.user],
+  })
+  toggleProduct(@Param('id') id: Types.ObjectId, @User() user: HUserDocument) {
+    return this.productService.toggleProduct(id, user);
+  }
+
+  //============================
 
   @Delete(':id')
   @Auth({

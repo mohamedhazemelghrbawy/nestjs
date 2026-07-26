@@ -61,6 +61,9 @@ export class Product {
   discount: number;
 
   @Prop({ type: Number })
+  finalPrice: number;
+
+  @Prop({ type: Number })
   stock: number;
 
   @Prop({ type: Number })
@@ -74,6 +77,18 @@ export class Product {
 
   @Prop({ type: Types.ObjectId, ref: User.name })
   updatedBy: Types.ObjectId;
+
+  @Prop({
+    type: Boolean,
+    default: true,
+  })
+  isActive: boolean;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  isDeleted: boolean;
 
   @Prop({ type: Date })
   deletedAt: Date;

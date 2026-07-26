@@ -30,4 +30,19 @@ export class StripeService {
     });
     return session;
   };
+
+  createCoupon = async (percent_off: number) => {
+    const coupon = await this.stripe.coupons.create({
+      duration: 'once',
+      percent_off,
+    });
+    return coupon;
+  };
+
+  createRefundPayment = async (payment_intent: string) => {
+    return await this.stripe.refunds.create({
+      payment_intent,
+      reason: 'requested_by_customer',
+    });
+  };
 }

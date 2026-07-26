@@ -71,7 +71,10 @@ export class Order {
       refunBy: { type: Types.ObjectId, ref: User.name },
     },
   })
-  orderChanges: Object;
+  orderChanges: any;
+
+  @Prop({ type: String })
+  paymentIntent: string;
 }
 export const OrderSchema = SchemaFactory.createForClass(Order);
 

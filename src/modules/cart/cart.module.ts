@@ -12,9 +12,11 @@ import { BrandModel } from '../../DB/models/brand.model.js';
 import CartRepository from '../../DB/models/repository/cart.repository.js';
 import BrandRepository from '../../DB/models/repository/brand.repository.js';
 import { CartService } from './cart.service.js';
+import ProductRepository from '../../DB/models/repository/product.repository.js';
+import { ProductModel } from '../../DB/models/product.model.js';
 
 @Module({
-  imports: [UserModel, CartModel, BrandModel],
+  imports: [UserModel, CartModel, BrandModel, ProductModel],
   controllers: [CartController],
   providers: [
     CartService,
@@ -24,6 +26,7 @@ import { CartService } from './cart.service.js';
     UserRepository,
     CartRepository,
     BrandRepository,
+    ProductRepository,
   ],
 })
 export class CartModule {}

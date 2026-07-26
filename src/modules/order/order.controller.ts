@@ -23,12 +23,26 @@ export class orderController {
     return this.orderService.createOrder(body, user);
   }
 
-  @Post('/strip/:id')
+  @Post('/stripe/:id')
   @Auth({
     token_type: TokenEnum.access_token,
     access_roles: [RoleEnum.user],
   })
   stripePayment(@Param('id') id: Types.ObjectId, @User() user: HUserDocument) {
     return this.orderService.stripePayment(id, user);
+  }
+
+  @Post('/refund/:id')
+  @Auth({
+    token_type: TokenEnum.access_token,
+    access_roles: [RoleEnum.user],
+  })
+  refundOrder(@Param('id') id: Types.ObjectId, @User() user: HUserDocument) {
+    return this.orderService.refundOrder(id, user);
+  }
+
+  @Post('/webhook')
+  webhook(@Body() body: any) {
+    return this.orderService.webhook(body);
   }
 }

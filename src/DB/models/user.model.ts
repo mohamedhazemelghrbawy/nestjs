@@ -78,12 +78,12 @@ export class User {
   // })
   //   gender?: GenderEnum;
 
-  //   @Prop({
-  //     type: String,
-  //     enum: RoleEnum,
-  //     default: GenderEnum.male,
-  //   })
-  //   role?: RoleEnum;
+  @Prop({
+    type: String,
+    enum: RoleEnum,
+    default: GenderEnum.male,
+  })
+  role?: RoleEnum;
 
   //   @Prop({ type: String })
   //   profilePic?: string;
