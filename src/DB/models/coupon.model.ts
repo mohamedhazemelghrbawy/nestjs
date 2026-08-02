@@ -33,6 +33,12 @@ export class Coupon {
 
   @Prop({ type: Date, required: true })
   toDate: Date;
+
+  @Prop({
+    type: Boolean,
+    default: true,
+  })
+  isActive: boolean;
 }
 
 export const CouponSchema = SchemaFactory.createForClass(Coupon);

@@ -317,6 +317,7 @@ export class ProductService {
       product: updatedProduct,
     };
   }
+
   async hardDeleteProduct(id: Types.ObjectId, user: HUserDocument) {
     const product = await this.productRepo.findById(id);
     if (!product) {
@@ -345,17 +346,17 @@ export class ProductService {
           ],
         }),
       },
-      populate: [
-        {
-          path: 'brandId',
-        },
-        {
-          path: 'categoryId',
-        },
-        {
-          path: 'subCategoryId',
-        },
-      ],
+      // populate: [
+      //   {
+      //     path: 'brandId',
+      //   },
+      //   {
+      //     path: 'categoryId',
+      //   },
+      //   {
+      //     path: 'subCategoryId',
+      //   },
+      // ],
     });
     return data;
   }
@@ -396,6 +397,7 @@ export class ProductService {
 
     return productsWithBrand;
   }
+
   async getProductsByCategory(categoryId: Types.ObjectId, query: QueryDto) {
     const { page = 1, limit = 4 } = query;
 
@@ -422,6 +424,7 @@ export class ProductService {
 
     return productsWithCategory;
   }
+
   async getProductsBySubCategory(
     subCategoryId: Types.ObjectId,
     query: QueryDto,

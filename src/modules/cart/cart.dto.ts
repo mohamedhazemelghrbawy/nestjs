@@ -26,4 +26,16 @@ export class CreateCartDto {
   productId: Types.ObjectId;
 }
 
-export class UpdateProuctDto extends CreateCartDto {}
+export class UpdateQuantityDto {
+  @IsMongoId()
+  productId: Types.ObjectId;
+
+  @IsNumber()
+  @Min(1)
+  quantity: number;
+}
+
+export class ApplyCouponDto {
+  @IsString()
+  code: string;
+}

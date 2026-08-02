@@ -27,25 +27,7 @@ export class OrderService {
   ) {}
 
   async createOrder(body: CreateOrderDto, user: HUserDocument) {
-    const { phone, address, couponCode, paymentMethod } = body;
-
-    let coupon;
-    if (couponCode) {
-      coupon = await this.couponRepo.findOne({
-        filter: {
-          code: couponCode.toLowerCase(),
-          // usedBy: user._id,
-        },
-      });
-
-      console.log({ coupon });
-      if (!coupon) {
-        throw new ConflictException('coupon not found or before used');
-      }
-      if (coupon.usedBy.includes(user._id)) {
-        throw new ConflictException('Coupon already used');
-      }
-    }
+    const { phone, address, paymentMethod } = body;
 
     const cart = await this.cartRepo.findOne({
       filter: {
@@ -54,15 +36,21 @@ export class OrderService {
     });
 
     if (!cart || !cart.products.length) {
-      throw new BadGatewayException('Cart not exist or not has products');
+      throw new BadGatewayException('Cart not exist or has no products');
     }
 
     for (const product of cart.products) {
       const productExist = await this.productRepo.findOne({
-        filter: { _id: product.productId, stock: { $gte: product.quantity } },
+        filter: {
+          _id: product.productId,
+          stock: { $gte: product.quantity },
+          isDeleted: false,
+          isActive: true,
+        },
       });
+
       if (!productExist) {
-        throw new BadGatewayException('product not found or not of stock');
+        throw new BadGatewayException('Product not found or out of stock');
       }
     }
 
@@ -72,10 +60,8 @@ export class OrderService {
       phone,
       address,
       cart: cart._id,
-      totalPrice: couponCode
-        ? cart.subTotal - cart.subTotal * (coupon.amount / 100)
-        : cart.subTotal,
-      coupon: couponCode ? coupon._id : undefined,
+      coupon: cart.coupon,
+      totalPrice: cart.totalPrice ?? cart.subTotal,
       paymentMethod,
       status:
         paymentMethod === PaymentMethod.CASH
@@ -84,7 +70,7 @@ export class OrderService {
     });
 
     if (!order) {
-      throw new HttpException('Faild to creat order', 500);
+      throw new HttpException('Failed to create order', 500);
     }
 
     for (const product of cart.products) {
@@ -100,9 +86,11 @@ export class OrderService {
       });
     }
 
-    if (couponCode) {
+    if (cart.coupon) {
       await this.couponRepo.findOneAndUpdate({
-        filter: { code: couponCode.toLowerCase() },
+        filter: {
+          _id: cart.coupon,
+        },
         update: {
           $push: {
             usedBy: user._id,
@@ -111,14 +99,15 @@ export class OrderService {
       });
     }
 
-    if (paymentMethod == PaymentMethod.CASH) {
-      await this.cartRepo.findOneAndUpdate({
-        filter: { createdBy: user._id },
-        update: {
-          products: [],
-        },
-      });
+    if (paymentMethod === PaymentMethod.CASH) {
+      cart.products = [];
+      cart.coupon = undefined;
+      cart.discount = 0;
+      cart.totalPrice = 0;
+
+      await cart.save();
     }
+
     return order;
   }
 
@@ -164,27 +153,113 @@ export class OrderService {
   }
 
   async refundOrder(id: Types.ObjectId, user: HUserDocument) {
-    const order = await this.orderRepo.findOneAndUpdate({
+    const order = await this.orderRepo.findOne({
       filter: {
         _id: id,
-        status: { $in: [PaymentStatus.PAID] },
-      },
-      update: {
-        status: PaymentStatus.REFUNDED,
-        orderChanges: {
-          refunAt: new Date(),
-        },
+        status: PaymentStatus.PAID,
       },
     });
 
     if (!order) {
-      throw new BadGatewayException('order not found');
+      throw new BadGatewayException('Order not found');
     }
 
     await this.stripeService.createRefundPayment(order.paymentIntent);
 
-    return order;
+    const cart = await this.cartRepo.findOne({
+      filter: {
+        _id: order.cart,
+      },
+    });
+
+    if (!cart) {
+      throw new BadGatewayException('Cart not found');
+    }
+
+    for (const product of cart.products) {
+      await this.productRepo.findOneAndUpdate({
+        filter: {
+          _id: product.productId,
+        },
+        update: {
+          $inc: {
+            stock: product.quantity,
+          },
+        },
+      });
+    }
+
+    await this.orderRepo.findOneAndUpdate({
+      filter: {
+        _id: id,
+      },
+      update: {
+        status: PaymentStatus.REFUNDED,
+        orderChanges: {
+          ...order.orderChanges,
+          refunAt: new Date(),
+          refunBy: user._id,
+        },
+      },
+    });
+
+    return {
+      message: 'Order refunded successfully',
+    };
   }
+
+  // async refundOrder(id: Types.ObjectId, user: HUserDocument) {
+  //   const order = await this.orderRepo.findOneAndUpdate({
+  //     filter: {
+  //       _id: id,
+  //       status: { $in: [PaymentStatus.PAID] },
+  //     },
+  //     update: {
+  //       status: PaymentStatus.REFUNDED,
+  //       orderChanges: {
+  //         refunAt: new Date(),
+  //       },
+  //     },
+  //   });
+
+  //   if (!order) {
+  //     throw new BadGatewayException('order not found');
+  //   }
+
+  //   await this.stripeService.createRefundPayment(order.paymentIntent);
+
+  //   const cart = await this.cartRepo.findOne({
+  //     filter: {
+  //       _id: order.cart,
+  //     },
+  //     options: {
+  //       populate: [
+  //         {
+  //           path: 'products.productId',
+  //         },
+  //       ],
+  //     },
+  //   });
+
+  //   if (!cart || !cart.products.length) {
+  //     throw new BadGatewayException('Cart not exist or has no products');
+  //   }
+
+  //   for (const product of cart.products) {
+  //     await this.productRepo.findOneAndUpdate({
+  //       filter: {
+  //         _id: product.productId,
+  //       },
+  //       update: {
+  //         $inc: {
+  //           stock: +product.quantity,
+  //         },
+  //       },
+  //     });
+  //   }
+
+  //   return order;
+  // }
 
   async webhook(body: any) {
     const orderId = body.data.object.metadata.orderId;

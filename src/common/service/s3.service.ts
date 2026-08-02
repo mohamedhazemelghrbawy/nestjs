@@ -41,7 +41,7 @@ export class S3Service {
     const command = new PutObjectCommand({
       Bucket: process.env.AWS_BUCKET_NAME,
       ACL,
-      Key: `social_media_app/${path}/${randomUUID()}__${file.originalname}`,
+      Key: `E-commerce/${path}/${randomUUID()}__${file.originalname}`,
       Body:
         store_type === Store_enum.memory
           ? file.buffer

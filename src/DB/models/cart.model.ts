@@ -5,6 +5,7 @@ import { retry } from 'rxjs';
 import slugify from 'slugify';
 import { User } from '../../common/decorators/user.decorator.js';
 import { Product } from './product.model.js';
+import { Coupon } from './coupon.model.js';
 
 @Schema({
   timestamps: true,
@@ -36,8 +37,33 @@ export class Cart {
   @Prop({ type: Number })
   subTotal: number;
 
+  @Prop({
+    type: Types.ObjectId,
+    ref: Coupon.name,
+  })
+  coupon: Types.ObjectId | undefined;
+
+  @Prop()
+  discount: number;
+
+  @Prop()
+  totalPrice: number;
+
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   createdBy: Types.ObjectId;
+
+  @Prop({
+    type: String,
+    enum: ['active', 'ordered', 'abandoned'],
+    default: 'active',
+  })
+  status: string;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  isDeleted: boolean;
 
   @Prop({ type: Date })
   deletedAt: Date;
