@@ -5,11 +5,9 @@ import {
   BadGatewayException,
   HttpException,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
 import TokenService from '../service/token.service.js';
 import { TokenEnum } from '../enum/token.enum.js';
 import { Reflector } from '@nestjs/core';
-import { HttpErrorByCode } from '@nestjs/common/utils/http-error-by-code.util.js';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {
@@ -19,7 +17,7 @@ export class AuthenticationGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const tokenType = this.reflector.getAll('tokenType', [
+    const tokenType = this.reflector.getAllAndOverride<TokenEnum>('tokenType', [
       context.getHandler(),
       context.getClass(),
     ]);
@@ -41,7 +39,7 @@ export class AuthenticationGuard implements CanActivate {
     const [prefix, token] = authorization.split(' ');
 
     if (!token || !prefix) {
-      throw new BadGatewayException('Invalid token');
+      throw new BadGatewayException('Invalid token or invalid prefix');
     }
 
     if (!process.env.ACCESS_SECRET_KEY_USER) {
@@ -51,19 +49,21 @@ export class AuthenticationGuard implements CanActivate {
     const { ACCESS_SECRET_KEY, REFRESH_SECRET_KEY } =
       await this.tokenService.getSignature(prefix);
     let secret =
-      token == TokenEnum.access_token ? ACCESS_SECRET_KEY : REFRESH_SECRET_KEY;
+      tokenType === TokenEnum.access_token
+        ? ACCESS_SECRET_KEY
+        : REFRESH_SECRET_KEY;
 
-    console.log(secret);
-    console.log(token);
-    console.log(prefix);
-    console.log(tokenType);
+    // console.log(secret);
+    // console.log(token);
+    // console.log(prefix);
+    // console.log(tokenType);
     try {
       var { decoded, user } = await this.tokenService.decodeToken_and_fetchUser(
         token,
         secret!,
       );
     } catch (error) {
-      throw new HttpException({ message: 'invalid token', error }, 400);
+      throw new HttpException({ message: 'invalid tokennnnnnnn', error }, 400);
     }
 
     req.user = user;

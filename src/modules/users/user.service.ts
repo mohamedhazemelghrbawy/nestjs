@@ -31,6 +31,7 @@ import { Request, Response } from 'express';
 import { HUserDocument } from '../../DB/models/user.model.js';
 import { compareSync } from 'bcrypt';
 import { SendEmail } from '../../common/utils/email/send.email.js';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class UserService {
@@ -147,7 +148,7 @@ export class UserService {
     }
 
     const jwtid = randomUUID();
-
+    console.log(typeof jwtid);
     const access_token = await this.tokenService.generateToken({
       payload: { id: user._id, email: user.email },
       //
@@ -360,39 +361,53 @@ export class UserService {
     };
   }
 
-  // async logout(query: any, user: HUserDocument, decoded) {
-  //   try {
-  //     const { flag } = query;
+  async getUserById(id: Types.ObjectId) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user id');
+    }
 
-  //     if (flag === 'all') {
-  //       user.changeCredential = new Date();
-  //       await user.save();
+    const user = await this.userRepository.findById(id);
 
-  //       const pattern = `revoked::${user._id}::*`;
-  //       const userKeys = await this.redisService.keys(pattern);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
 
-  //       if (userKeys.length) {
-  //         await this.userRepository.deleteMany(userKeys);
-  //       }
-  //     } else {
-  //       const ttl = decoded.exp - Math.floor(Date.now() / 1000);
-  //       if (ttl <= 0) {
-  //         // return next(new Error(''));
-  //         throw new BadRequestException('Token already expired');
-  //       }
+    return user;
+  }
 
-  //       await this.redisService.setValue({
-  //         key: this.redisService.revoked_key({
-  //           userId: user._id,
-  //           jti: decoded.jti,
-  //         }),
-  //         value: decoded.jti,
-  //         ttl,
-  //       });
-  //     }
-  //     return { message: 'Logged out successfully' };
-  //   } catch (error) {
-  //     throw new BadRequestException(`Error in logout ${error}`);
-  //   }
-  // }
+  async logout(query: any, user: HUserDocument, decoded) {
+    try {
+      const { flag } = query;
+
+      if (flag === 'all') {
+        user.changeCredential = new Date();
+        await user.save();
+
+        const pattern = `revoked::${user._id}::*`;
+        const userKeys = await this.redisService.keys(pattern);
+
+        if (userKeys.length) {
+          await this.userRepository.deleteMany(userKeys);
+        }
+      } else {
+        const ttl = decoded.exp - Math.floor(Date.now() / 1000);
+        if (ttl <= 0) {
+          // return next(new Error(''));
+          throw new BadRequestException('Token already expired');
+        }
+
+        await this.redisService.setValue({
+          key: this.redisService.revoked_key({
+            userId: user._id,
+            jti: decoded.jti,
+          }),
+          value: decoded.jti,
+          ttl,
+        });
+      }
+      return { message: 'Logged out successfully' };
+    } catch (error) {
+      throw new BadRequestException(`Error in logout ${error}`);
+    }
+  }
 }

@@ -70,13 +70,13 @@ class TokenService {
       throw new BadRequestException('user not exist');
     }
 
-    // if (
-    //   user.changeCredential &&
-    //   decoded.iat &&
-    //   user.changeCredential.getTime() > decoded.iat * 1000
-    // ) {
-    //   throw new AppError('token expired', 401);
-    // }
+    if (
+      user.changeCredential &&
+      decoded.iat &&
+      user.changeCredential.getTime() > decoded.iat * 1000
+    ) {
+      throw new BadRequestException('token expired');
+    }
 
     return { user, decoded };
   };

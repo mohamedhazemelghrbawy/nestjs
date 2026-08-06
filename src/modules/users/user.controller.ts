@@ -1,9 +1,13 @@
 import {
   Body,
   Controller,
+  createParamDecorator,
+  ExecutionContext,
   Get,
+  Param,
   Patch,
   Post,
+  Query,
   Req,
   SetMetadata,
   UploadedFile,
@@ -40,8 +44,13 @@ import {
 } from '@nestjs/platform-express';
 import { multerCloud } from '../../common/utils/multer.utils.js';
 import { Store_enum } from '../../common/enum/mutlter.enum.js';
+import { Types } from 'mongoose';
+// import { TDecoded } from '../../common/service/token.service.js';
 // import { ZodValidationPipe } from '../../common/pipes/user.pipe.js';
-
+export const Decoded = createParamDecorator((_, ctx: ExecutionContext) => {
+  const req = ctx.switchToHttp().getRequest();
+  return req.decoded;
+});
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
@@ -102,15 +111,21 @@ export class UserController {
   forgetPassword(@Body() body: ForgePasswordDto) {
     return this.userService.forgetPassword(body);
   }
+  @Get(':id')
+  getUserById(@Param('id') id: Types.ObjectId) {
+    return this.userService.getUserById(id);
+  }
 
-  // @Post('logout')
-  // logout(
-  //   @Body()
-  //   body: any,
-  // ): any {
-  //   return this.userService.logout(body);
-  // }
-
+  @Post('logout')
+  @TokenType()
+  @UseGuards(AuthenticationGuard)
+  logout(
+    @Query() query: any,
+    @User() user: HUserDocument,
+    @Decoded() decoded: any,
+  ) {
+    return this.userService.logout(query, user, decoded);
+  }
   @Post('/upload')
   @UseInterceptors(
     FileInterceptor('attachment', multerCloud({ store_type: Store_enum.disk })),

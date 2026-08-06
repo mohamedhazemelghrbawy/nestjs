@@ -81,7 +81,7 @@ export class User {
   @Prop({
     type: String,
     enum: RoleEnum,
-    default: GenderEnum.male,
+    default: RoleEnum.user,
   })
   role?: RoleEnum;
 
