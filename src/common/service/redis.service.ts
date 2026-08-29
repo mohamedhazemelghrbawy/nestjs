@@ -152,11 +152,11 @@ class RedisService {
     }
   }
 
+  //======== FCM ========
+
   key(userId: Types.ObjectId) {
     return `user:FCM:${userId}`;
   }
-
-  //======== FCM ========
 
   async addFCM({
     userId,

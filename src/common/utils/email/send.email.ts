@@ -1,5 +1,4 @@
 import nodemailer from 'nodemailer';
-import fs from 'node:fs';
 import { emailTemplate } from './email.template.js';
 
 import Mail from 'nodemailer/lib/mailer/index';

@@ -53,16 +53,17 @@ export class UserService {
     const emailExist = await this.userRepository.findOne({
       filter: { email },
     });
+
+    if (emailExist) {
+      throw new ConflictException('email already exist');
+    }
+
     const type = 'signupOtp';
     await this.redisService.setValue({
       key: this.redisService.max_otp_key({ email, type }),
       value: 1,
       ttl: 60 * 30,
     });
-
-    if (emailExist) {
-      throw new ConflictException('email already exist');
-    }
 
     const otp = await this.sendEmail.generateOTP();
     eventEmitter.emit(emailEnum.confirmEmail, async () => {

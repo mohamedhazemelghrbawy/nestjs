@@ -1,7 +1,5 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types, UpdateQuery } from 'mongoose';
-import { Hash } from '../../common/utils/security/hash.security.js';
-import { retry } from 'rxjs';
 import slugify from 'slugify';
 import { User } from '../../common/decorators/user.decorator.js';
 import { Category } from './category.model.js';
@@ -48,6 +46,7 @@ export class Product {
     required: true,
   })
   subCategoryId: Types.ObjectId;
+
   @Prop({ type: String, required: true })
   mainImage: string;
 

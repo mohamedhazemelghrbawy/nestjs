@@ -1,7 +1,6 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { GenderEnum, RoleEnum } from '../../common/enum/user.enum.js';
+import { RoleEnum } from '../../common/enum/user.enum.js';
 import { HydratedDocument, Types } from 'mongoose';
-import { Hash } from '../../common/utils/security/hash.security.js';
 import { Product } from './product.model.js';
 
 @Schema({
